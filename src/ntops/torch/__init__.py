@@ -18,6 +18,7 @@ from ntops.torch.isinf import isinf
 from ntops.torch.isnan import isnan
 from ntops.torch.layer_norm import layer_norm
 from ntops.torch.le import le
+from ntops.torch.log_softmax import log_softmax
 from ntops.torch.lt import lt
 from ntops.torch.matmul import matmul
 from ntops.torch.mm import mm
@@ -58,6 +59,7 @@ __all__ = [
     "isnan",
     "layer_norm",
     "le",
+    "log_softmax",
     "lt",
     "matmul",
     "mm",
