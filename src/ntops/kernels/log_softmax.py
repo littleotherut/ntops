@@ -13,25 +13,25 @@ def _exp(x, dtype):
 
 def application(input, output):
     dtype = output.dtype.dtype
-    prev_max = ntl.cast(float("-inf"), dtype)
-    denominator = ntl.cast(0, dtype)
-
-    # First pass: compute max and sum of exp
+    
+    # Compute max using float32
+    max_val = ntl.cast(float("-inf"), ntl.float32)
     for i in range(input.shape[0]):
-        input_i = ntl.cast(input[i], dtype)
-        curr_max = ntl.cast(ntl.maximum(prev_max, ntl.max(input_i)), dtype)
-        input_max_diff_exp = _exp(input_i - curr_max, dtype)
-        prev_curr_max_diff_exp = _exp(prev_max - curr_max, dtype)
-        denominator = denominator * prev_curr_max_diff_exp + ntl.sum(input_max_diff_exp)
-        prev_max = curr_max
-
-    # Compute log(sum(exp))
-    log_sum_exp = ntl.log(denominator)
-
-    # Second pass: compute log_softmax = x - max - log(sum(exp))
+        input_i = ntl.cast(input[i], ntl.float32)
+        max_val = ntl.maximum(max_val, ntl.max(input_i))
+    
+    # Compute sum(exp(x - max)) using float32
+    sum_exp = ntl.cast(0.0, ntl.float32)
     for i in range(input.shape[0]):
-        output[i] = ntl.cast(input[i], dtype) - prev_max - log_sum_exp
-
+        input_i = ntl.cast(input[i], ntl.float32)
+        sum_exp += ntl.sum(ntl.exp(input_i - max_val))
+    
+    log_sum_exp = ntl.log(sum_exp)
+    
+    # Write output with proper dtype
+    for i in range(input.shape[0]):
+        input_i = ntl.cast(input[i], ntl.float32)
+        output[i] = ntl.cast(input_i - max_val - log_sum_exp, dtype)
 
 def premake(ndim, dim, dtype=None, block_size=None):
     arrangement_ = functools.partial(arrangement, dim=dim, block_size=block_size)
